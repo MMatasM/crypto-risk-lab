@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-24T10:18:29.247Z",
+  "generatedAt": "2026-11-25T09:02:37.116Z",
   "since": "2026-11-19",
-  "latest": "2026-11-23",
-  "nights": 5,
+  "latest": "2026-11-24",
+  "nights": 6,
   "horizons": {
     "7": {
       "horizon": 7,
@@ -128,7 +128,7 @@
         }
       },
       "byCoin": {},
-      "pending": 755,
+      "pending": 907,
       "firstResolves": "2026-11-26"
     },
     "30": {
@@ -255,7 +255,7 @@
         }
       },
       "byCoin": {},
-      "pending": 755,
+      "pending": 907,
       "firstResolves": "2026-12-19"
     }
   }
