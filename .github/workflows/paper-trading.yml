@@ -2,8 +2,9 @@
 #   1. Market scan: fetch the newest daily closes for the top coins and the watchlist, score and rank them.
 #   2. Forecast: retrain the models, test them again on past data, log tonight's forecasts, score the old ones.
 #   3. Paper trading (fake money, real prices): trade the finished days not yet traded.
-#   4. Telegram summary: one message, only when something happened, only if the bot is set up (see README.md).
-#   5. Nightly summary: writes the app's "Today" block and, when something meaningful happened, adds a short
+#   4. Long-term portfolios (fake money): fetch yesterday's fund prices, add each month's EUR 100, rebalance yearly.
+#   5. Telegram summary: one message, only when something happened, only if the bot is set up (see README.md).
+#   6. Nightly summary: writes the app's "Today" block and, when something meaningful happened, adds a short
 #      comment to the pinned issue "Nightly summary". GitHub emails that comment to you (no secrets needed).
 # Then save the results back to the repository and republish the site.
 # Safe to run by hand any time (Actions -> Nightly run -> Run workflow): a day is never scanned or traded
@@ -69,6 +70,15 @@ jobs:
         id: paper
         continue-on-error: true
         run: npm run paper
+      # Daily closes of a few broad UCITS funds, and Bitcoin and Ethereum in euros (Yahoo Finance): data/markets/.
+      - name: Other markets (fund prices)
+        id: markets
+        continue-on-error: true
+        run: npm run markets
+      - name: Long-term paper portfolios
+        id: allocations
+        continue-on-error: true
+        run: npm run allocations
       - name: Telegram summary
         id: notify
         continue-on-error: true
@@ -89,6 +99,8 @@ jobs:
           STEP_FORECAST: ${{ steps.forecast.outcome }}
           STEP_SIGNALS: ${{ steps.signals.outcome }}
           STEP_PAPER: ${{ steps.paper.outcome }}
+          STEP_MARKETS: ${{ steps.markets.outcome }}
+          STEP_ALLOCATIONS: ${{ steps.allocations.outcome }}
         run: npm run summary
       - name: Save the results
         id: save
@@ -121,7 +133,16 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state all --search '"Nightly summary" in:title' --json number,title --jq '[.[] | select(.title == "Nightly summary")][0].number // empty')
-          if [ -z "$n" ]; then n=$(gh issue create --repo "$GITHUB_REPOSITORY" --title "Nightly summary" --body "The nightly run adds a short comment here when something meaningful happened. GitHub emails each comment to the repository's owner." | grep -o '[0-9]*); fi
+          if [ -z "$n" ]; then n=$(gh issue create --repo "$GITHUB_REPOSITORY" --title "Nightly summary" --body "The nightly run adds a short comment here when something meaningful happened. GitHub emails each comment to the repository's owner." | grep -o '[0-9]*
+          gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "**The nightly run failed** (summary: ${{ steps.summary.outcome }}, saving the results: ${{ steps.save.outcome }}, republishing: ${{ steps.republish.outcome }}). Details: $RUN_URL
+
+          cc @$GITHUB_REPOSITORY_OWNER"
+      - name: Mark the run failed if a step failed
+        if: always() && (steps.scan.outcome == 'failure' || steps.forecast.outcome == 'failure' || steps.signals.outcome == 'failure' || steps.paper.outcome == 'failure' || steps.markets.outcome == 'failure' || steps.allocations.outcome == 'failure' || steps.notify.outcome == 'failure' || steps.summary.outcome == 'failure')
+        run: |
+          echo "Scan: ${{ steps.scan.outcome }}, forecast: ${{ steps.forecast.outcome }}, new sources: ${{ steps.signals.outcome }}, paper trading: ${{ steps.paper.outcome }}, other markets: ${{ steps.markets.outcome }}, long-term portfolios: ${{ steps.allocations.outcome }}, Telegram: ${{ steps.notify.outcome }}, summary: ${{ steps.summary.outcome }}. See the step logs above."
+          exit 1
+); fi
           gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "**The nightly run failed** (summary: ${{ steps.summary.outcome }}, saving the results: ${{ steps.save.outcome }}, republishing: ${{ steps.republish.outcome }}). Details: $RUN_URL
 
           cc @$GITHUB_REPOSITORY_OWNER"

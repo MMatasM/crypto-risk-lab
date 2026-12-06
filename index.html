@@ -23,6 +23,7 @@
       <button type="button" id="v-discover" aria-pressed="false">Discover</button>
       <button type="button" id="v-signals" aria-pressed="false">Signals</button>
       <button type="button" id="v-paper" aria-pressed="false">Paper trading</button>
+      <button type="button" id="v-portfolio" aria-pressed="false">Portfolio</button>
     </div>
     <button class="btn" id="refresh" type="button">Refresh</button>
     <button class="btn" id="settings-btn" type="button" aria-expanded="false" aria-controls="settings">Data settings</button>
@@ -60,7 +61,11 @@
   <section class="panel disc" id="paper"><div class="empty">Loading paper trading results…</div></section>
 </main>
 
-<p class="foot">Data: CoinGecko, daily closes for the last 365 days plus current market data. Everything is computed from past prices. Forecasts are an experiment scored in the open. Paper trading uses fake money only. It shows probabilities, rule states and screens, not promises or advice.</p>
+<main class="app" id="view-portfolio" hidden>
+  <section class="panel disc" id="portfolio"><div class="empty">Loading the portfolio results…</div></section>
+</main>
+
+<p class="foot">Data: CoinGecko, daily closes for the last 365 days plus current market data. Everything is computed from past prices. Forecasts are an experiment scored in the open. Paper trading uses fake money only. Fund prices in the Portfolio view: Yahoo Finance daily closes. It shows probabilities, rule states and screens, not promises or advice.</p>
 
 <script type="module" src="./src/main.ts"></script>
 </body>

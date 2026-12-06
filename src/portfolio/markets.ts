@@ -118,14 +118,14 @@ export function mergeMarket(saved: MarketSeries | null, fetched: MarketSeries): 
 }
 
 /**
- * The series with dividends reinvested: each day's growth is (close + dividend) / the close before. Scaled
- * so the last value equals the last close. For a fund that keeps its dividends this is just its closes.
+ * The series with dividends reinvested: each day's growth is (close + dividend) / the close before. It
+ * starts at the first close and grows from there, so a day's value never changes when later days (and later
+ * dividends) are added: a paper portfolio holding "units" of it keeps its dividends. For a fund that keeps
+ * its dividends this is exactly its closes.
  */
 export function totalReturn(s: MarketSeries): Closes {
   const n = s.dates.length, tr = new Array<number>(n);
-  if (!n) return { dates: [], closes: [] };
-  tr[0] = 1;
-  for (let i = 1; i < n; i++) tr[i] = tr[i - 1] * (s.closes[i] + s.divs[i]) / s.closes[i - 1];
-  const k = s.closes[n - 1] / tr[n - 1];
-  return { dates: [...s.dates], closes: tr.map(v => v * k) };
+  let f = 1; // one share has grown into f shares by reinvesting each dividend at that day's close
+  for (let i = 0; i < n; i++) { if (i > 0 && s.divs[i] > 0) f *= 1 + s.divs[i] / s.closes[i]; tr[i] = s.closes[i] * f; }
+  return { dates: [...s.dates], closes: tr };
 }

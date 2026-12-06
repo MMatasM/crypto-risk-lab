@@ -13,13 +13,14 @@ import { renderDesk } from "./ui/desk";
 import { renderDiscover } from "./ui/discover";
 import { esc, stamp } from "./ui/format";
 import { renderPaper } from "./ui/paper";
+import { renderPortfolio, type PortfolioData } from "./ui/portfolio";
 import { renderSignals } from "./ui/signals";
 import type { Actions, AppState, DiscoverState, PaperData, SignalsData, SignalsViewState, View } from "./ui/state";
 import { renderList } from "./ui/watchlist";
 
 const DEFAULT_WATCH = ["bitcoin", "ethereum", "ripple", "solana", "monero"];
 const K = { key: "crl.key", watch: "crl.watch", sel: "crl.sel", ta: "crl.ta", disc: "crl.disc", pace: "crl.pace", track: "crl.track", sig: "crl.sig" };
-const VIEWS: View[] = ["analyze", "discover", "signals", "paper"];
+const VIEWS: View[] = ["analyze", "discover", "signals", "paper", "portfolio"];
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -66,6 +67,7 @@ export function startApp() {
       data: null, at: null, stale: false, err: null, loading: false,
     },
     paper: { data: null, at: null, stale: false, err: null, loading: false, coin: null, focus: null, logStrategy: "all", logAll: false },
+    portfolio: { data: null, at: null, stale: false, err: null, loading: false, test: "long", trend: false },
     tracked,
     signals: {
       data: null, at: null, stale: false, err: null, loading: false,
@@ -236,6 +238,28 @@ export function startApp() {
     renderPaper(s, actions);
   }
 
+  /** The long-term portfolios: the backtest (public/data/portfolio/) and the paper portfolios (public/paper/allocations*.json). */
+  const PORTFOLIO_KEY = CACHE_PREFIX + "portfolio";
+  async function loadPortfolio() {
+    const p = s.portfolio;
+    if (p.loading) return;
+    p.loading = true; p.err = null;
+    if (!p.data) { const saved = store.get<{ t: number; d: PortfolioData } | null>(PORTFOLIO_KEY, null); if (saved) { p.data = saved.d; p.at = saved.t; p.stale = true; } }
+    renderPortfolio(s, actions);
+    try {
+      const [backtest, config, paper, trades] = await Promise.all(["./data/portfolio/backtest.json", "./data/portfolio/config.json", "./paper/allocations.json", "./paper/allocations-trades.json"].map(getFile));
+      if (!backtest) throw new Error("no files");
+      p.data = { backtest, config, paper: paper ?? null, trades: trades ?? [] };
+      p.at = Date.now(); p.stale = false;
+      store.set(PORTFOLIO_KEY, { t: p.at, d: p.data });
+      setStatus("Updated " + stamp(p.at));
+    } catch {
+      p.err = `Couldn't load the portfolio results${navigator.onLine === false ? " (you're offline)" : ""}.${p.data ? " Showing the copy saved " + stamp(p.at!) + "." : ""}`;
+    }
+    p.loading = false;
+    renderPortfolio(s, actions);
+  }
+
   const saveWatch = () => store.set(K.watch, s.watch);
 
   const actions: Actions = {
@@ -276,6 +300,7 @@ export function startApp() {
       try { history.replaceState(null, "", v === "analyze" ? location.pathname + location.search : "#" + v); } catch { /* ignore */ }
       if (v === "discover") { if (!s.disc.data && !s.disc.loading) void loadDiscover(); else renderDiscover(s, actions); }
       else if (v === "paper") { if (!s.paper.at || s.paper.stale || Date.now() - s.paper.at > 5 * 60e3) void loadPaper(); else renderPaper(s, actions); }
+      else if (v === "portfolio") { if (!s.portfolio.at || s.portfolio.stale || Date.now() - s.portfolio.at > 5 * 60e3) void loadPortfolio(); else renderPortfolio(s, actions); }
       else if (v === "signals") { if (!s.signals.at || s.signals.stale || Date.now() - s.signals.at > 5 * 60e3) void loadSignals(); else renderSignals(s, actions); }
       else renderAll();
     },
@@ -291,6 +316,7 @@ export function startApp() {
     analyzeFromDiscover(id) { actions.addToWatch(id); actions.setView("analyze"); actions.selectCoin(id); },
     retryCoin(id) { delete s.coinErr[id]; s.lastErr = null; renderDesk(s, actions); void ensureCoin(id); },
     setPaper(patch) { Object.assign(s.paper, patch); renderPaper(s, actions); },
+    setPortfolio(patch) { Object.assign(s.portfolio, patch); renderPortfolio(s, actions); },
     setSignals(patch, quiet) {
       const v = s.signals;
       Object.assign(v, patch);
@@ -338,7 +364,7 @@ export function startApp() {
 
   // ----- Views, refresh, settings -----
   for (const x of VIEWS) $("v-" + x).onclick = () => actions.setView(x);
-  $("refresh").onclick = () => { if (s.view === "discover") void loadDiscover(true); else if (s.view === "paper") void loadPaper(); else if (s.view === "signals") void loadSignals(); else { void loadAll(true); void loadSignals(); } };
+  $("refresh").onclick = () => { if (s.view === "discover") void loadDiscover(true); else if (s.view === "paper") void loadPaper(); else if (s.view === "portfolio") void loadPortfolio(); else if (s.view === "signals") void loadSignals(); else { void loadAll(true); void loadSignals(); } };
 
   const sb = $("settings-btn"), sp = $("settings"), kIn = $<HTMLInputElement>("key"), kMsg = $("key-msg");
   const keyMsg = (t: string, ok: boolean | null) => { kMsg.textContent = t; kMsg.className = "key-msg" + (ok === true ? " ok" : ok === false ? " bad" : ""); };

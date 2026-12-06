@@ -65,8 +65,10 @@ republishes the site, all without your PC:
 3. **New-information sources** (`npm run signals`): the newest days of the five data series tested in "New
    information" below
 4. **Paper trading** (`npm run paper`)
-5. **Telegram summary** (`npm run notify`), switched off unless you set it up (see below)
-6. **Nightly summary** (`npm run summary`): the app's "Today" block, and an email through GitHub when
+5. **Other markets** (`npm run markets`) and the **long-term paper portfolios** (`npm run allocations`):
+   yesterday's fund prices, then each portfolio's day (see "Long-term portfolio" below)
+6. **Telegram summary** (`npm run notify`), switched off unless you set it up (see below)
+7. **Nightly summary** (`npm run summary`): the app's "Today" block, and an email through GitHub when
    something meaningful happened (see "Email alerts" below)
 
 A job that fails doesn't stop the ones after it, and the run is still marked failed (red) so GitHub emails
@@ -287,6 +289,83 @@ So the model stays as it is and **no new paper strategy was added**. Funding is 
 close; it would be the first thing to look at again once a few more years of data exist. More inputs made
 the forecasts worse, not better: with this little signal, extra inputs mostly add noise to learn from.
 
+## Long-term portfolio: index funds with a little crypto
+
+The **Portfolio** view asks a different question from the rest of the app: not which coin, but how much
+crypto to hold next to ordinary index funds when you save a fixed amount every month.
+
+**The markets** (`npm run markets`, saved in `data/markets/`, one CSV file each, only ever extended):
+
+| Market | Fund (ticker, ISIN) | Prices since |
+|---|---|---|
+| World stocks | iShares Core MSCI World (IWDA.AS, IE00B4L5Y983) | Sept 2009 |
+| All-World stocks | Vanguard FTSE All-World (VWCE.DE, IE00BK5BQT80) | July 2019 |
+| S&P 500 | iShares Core S&P 500 (SXR8.DE, IE00B5BMR087) | May 2010 |
+| Europe 600 | iShares STOXX Europe 600 (EXSA.DE, DE0002635307) | Jan 2008 |
+| Short euro bonds | iShares € Govt Bond 1-3yr (IBGS.AS, IE00B14X4Q57) | Jan 2008 |
+| Bitcoin, Ethereum | BTC-EUR, ETH-EUR | Sept 2014, Nov 2017 |
+
+All prices are daily closes in euros from **Yahoo Finance**. Why Yahoo: it is the only free source found
+with the full history of these European funds and no key (Stooq now blocks automated downloads; the free
+plans of the key-based services give US shares only or a few years). Its limits: it is unofficial, so it
+can change or stop without notice, and now and then a day is wrong or missing. The app therefore drops a
+fund's obviously wrong day, refuses new prices that disagree with the saved ones, never rewrites a saved
+day, and stores the plain close and the dividend separately (dividends are reinvested in the sums). If
+Yahoo doesn't answer one night, the paper portfolios simply wait a day.
+
+**The mixes** are in `public/data/portfolio/config.json`: 100% world stocks; 90/10 and 80/20 stocks and
+Bitcoin; 80/14/6 with Ethereum; 60/30/10 with short bonds; each with and without the **trend rule** (hold
+the crypto part only while Bitcoin closed above its 50-day average, otherwise keep it in cash; decided
+after one close, traded at the next). €100 goes in on the first trading day of each month, and once a
+year the mix is brought back to its weights. Costs: 0.15% of every fund trade, 0.25% fee plus 0.10%
+slippage for crypto. Taxes and interest on cash are not counted.
+
+**The backtest** (`npm run portfolio`, results in `public/data/portfolio/backtest.json`), closes to
+4 December 2026. "Per year" is the growth of a euro that was in from the start; the "worth" column is what
+the monthly €100 had become.
+
+| Since January 2015 (€14,400 put in) | Worth | Per year | Worst drop |
+|---|---:|---:|---:|
+| 100% world stocks | €32,140 | +11.7% | −34% |
+| 90% stocks, 10% Bitcoin | €57,755 | +23.1% | −34% |
+| the same with the trend rule | €47,464 | +19.5% | −31% |
+| 80% stocks, 20% Bitcoin | €95,824 | +31.3% | −37% |
+| the same with the trend rule | €68,656 | +26.0% | −32% |
+| 60% stocks, 30% short bonds, 10% Bitcoin | €45,261 | +19.7% | −26% |
+| the same with the trend rule | €37,518 | +16.2% | −22% |
+| 100% Bitcoin (for comparison) | €380,250 | +52.9% | −83% |
+
+| Since January 2018 (€10,800 put in) | Worth | Per year | Worst drop |
+|---|---:|---:|---:|
+| 100% world stocks | €20,287 | +12.4% | −34% |
+| 90% stocks, 10% Bitcoin | €23,752 | +15.8% | −34% |
+| the same with the trend rule | €23,176 | +15.4% | −31% |
+| 80% stocks, 20% Bitcoin | €27,120 | +18.3% | −36% |
+| 80% stocks, 14% Bitcoin, 6% Ethereum | €28,318 | +19.4% | −37% |
+| the same with the trend rule | €27,691 | +19.1% | −29% |
+| 60% stocks, 30% short bonds, 10% Bitcoin | €19,934 | +12.5% | −26% |
+| 100% Bitcoin (for comparison) | €30,838 | +15.4% | −81% |
+
+What this shows, in plain words:
+
+- **A small Bitcoin share raised returns a lot since 2015** (90/10 grew 10.1 points a year faster than
+  stocks alone, 95% range 2.5 to 19.9), but most of that came from 2015 to 2017, when Bitcoin rose about
+  45-fold. **Started in 2018 the gain is 3.0 points a year, range −1.9 to +8.5: luck alone could
+  explain it.** Those early years can't be bought again.
+- **The worst drop hardly changed** with 10% or 20% in Bitcoin (−34% to −37%, against −34% for stocks
+  alone): the big drops came from stocks (March 2020), and a small share can only lose a little.
+- **The trend rule** made the worst drop 3 to 8 points smaller and cost 0.2 to 4 points of growth a year.
+  None of those differences in growth is beyond luck, it trades several times a year, and each sale can be
+  a taxable event that isn't counted here.
+- **Short bonds** cut the worst drop to about −26% and cost return, as expected.
+- This is one history, tested once with settings chosen in advance; nothing was tuned. It is not a
+  forecast and not advice.
+
+**The paper portfolios** (`npm run allocations`, files `public/paper/allocations.json` and
+`allocations-trades.json`) run the same nine mixes with fake money from scratch: switched on
+5 December 2026, first €100 at the close of the first day after that on which the funds trade. Nothing
+was backdated. They are separate from the coin paper trading, whose files and history they never touch.
+
 ## Email alerts (the "Nightly summary" issue)
 
 No secrets, no outside service: the nightly run adds a short comment to one pinned GitHub issue called
@@ -469,9 +548,10 @@ click the pencil next to `COINGECKO_DEMO_KEY` and paste the new key.
 | `src/model/` | The forecasting model, pure functions: `features.ts` (inputs and targets), `linear.ts` (logistic and ridge regression), `gbt.ts` (boosted trees), `walkforward.ts` (training, forecasting, the walk-forward test), `metrics.ts` and `report.ts` (scoring against baselines), `track.ts` (the forecast log and live record) |
 | `src/research/` | The long-term test, pure functions: `bitvavo.ts` (candles, matching scan coins to markets), `universe.ts` (which coins, suspended markets), `phases.ts` (scores per market phase, bootstrap by week), `strategies.ts` (the paper trader run on past years), `sources.ts` (the new-information test and its pass rule), `types.ts` (the report files) |
 | `src/signals/` | The new-information sources, pure functions: `sources.ts` (what each source is, reading its answer, the CSV files), `features.ts` (turning them into model inputs without looking ahead) |
+| `src/portfolio/` | The long-term portfolios, pure functions: `markets.ts` (the funds, reading Yahoo's answer, the CSV files, dividends), `engine.ts` (monthly contributions, yearly rebalance, the trend rule, results), `types.ts` (the file formats) |
 | `src/alerts/` | `nightly.ts`: the nightly summary (the "Today" block and the GitHub issue comment); `summary.ts`: the optional Telegram message |
 | `src/paper/` | Paper trading, pure functions: `trader.ts` (trades each new day, checks fetched prices), `portfolio.ts` (the weekly top-k portfolio and its benchmarks), `summary.ts` (leaderboards, curves), `types.ts` (the file formats) |
-| `src/ui/` | Screens: watchlist, desk and its tabs (including `tabs/forecastTab.ts`), Discover, Signals (`signals.ts`, with the long-term test in `longtest.ts`), Paper trading (`paper.ts`), charts, formatting |
+| `src/ui/` | Screens: watchlist, desk and its tabs (including `tabs/forecastTab.ts`), Discover, Signals (`signals.ts`, with the long-term test in `longtest.ts`), Paper trading (`paper.ts`), Portfolio (`portfolio.ts`), charts, formatting |
 | `src/app.ts` | Connects data, analysis and screens |
 | `scripts/scan.ts` | The nightly market scan: fetches the newest days, runs `src/scan/scan.ts`, saves `data/history/` and `public/data/scan/` |
 | `scripts/forecast.ts` | The nightly forecast: retrains, re-tests, forecasts, logs, scores; saves `public/data/model/` and `data/model/log/` |
@@ -479,6 +559,9 @@ click the pencil next to `COINGECKO_DEMO_KEY` and paste the new key.
 | `scripts/longtest.ts` | Research: the long-term test; saves `public/data/longtest/report.json` (not part of the nightly run) |
 | `scripts/signals.ts` | Nightly: downloads the newest days of the new-information sources into `data/signals/` |
 | `scripts/sourcetest.ts` | Research: the new-information test; saves `public/data/longtest/sources.json` (not part of the nightly run) |
+| `scripts/markets.ts` | Nightly: downloads the newest fund, Bitcoin and Ethereum closes in euros into `data/markets/` |
+| `scripts/allocations.ts` | Nightly: advances the long-term paper portfolios; saves `public/paper/allocations*.json` |
+| `scripts/portfolio-backtest.ts` | Research: the mixes on past years; saves `public/data/portfolio/backtest.json` (not part of the nightly run) |
 | `scripts/summary.ts` | Writes `public/data/today.json` and posts the nightly summary to the GitHub issue, once per night |
 | `scripts/notify.ts` | Sends the nightly Telegram summary, once per night (switched off) |
 | `scripts/paper-trade.ts` | The nightly paper trader: fetches prices, runs `src/paper/trader.ts`, saves `public/paper/` |

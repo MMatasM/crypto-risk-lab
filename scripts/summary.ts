@@ -33,6 +33,7 @@ const STEPS: [string, string][] = [
   ["STEP_FORECAST", "The forecast failed."],
   ["STEP_SIGNALS", "The new-data update (signals) failed."],
   ["STEP_PAPER", "Paper trading failed."],
+  ["STEP_MARKETS", "The fund prices for the long-term portfolios could not be fetched."],
   ["STEP_ALLOCATIONS", "The long-term portfolios update failed."],
 ];
 

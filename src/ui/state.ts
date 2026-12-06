@@ -5,12 +5,13 @@ import type { History, MarketCoin } from "../data/types";
 import type { Overlays } from "./charts";
 import type { ForecastFile, TrackFile, ValidationFile } from "../model/types";
 import type { PortfolioState, PortfolioTrade } from "../paper/portfolio";
+import type { PortfolioData } from "./portfolio";
 import type { PaperConfig, PaperState, PaperStrategy, TradeRecord } from "../paper/types";
 import type { LongTestFile, SourceTestFile } from "../research/types";
 import type { ScanConfig, ScanFile } from "../scan/types";
 
 export type Tab = "overview" | "technicals" | "ranges" | "history" | "signals" | "forecast" | "backtest";
-export type View = "analyze" | "discover" | "signals" | "paper";
+export type View = "analyze" | "discover" | "signals" | "paper" | "portfolio";
 export type SigSort = "rank" | "p7" | "p30" | "risk" | "trend" | "ret7" | "mcap";
 export type DiscSort = "mcap" | "quick" | "c30" | "c1y" | "risk" | "liq";
 
@@ -68,6 +69,17 @@ export interface PaperViewState {
   logAll: boolean;
 }
 
+export interface PortfolioViewState {
+  data: PortfolioData | null;
+  at: number | null;
+  stale: boolean;
+  err: string | null;
+  loading: boolean;
+  /** Which backtest is shown (its key), and whether the trend-rule versions are shown too. */
+  test: string;
+  trend: boolean;
+}
+
 export interface AppState {
   watch: string[];
   selected: string;
@@ -86,6 +98,7 @@ export interface AppState {
   taShow: Overlays;
   disc: DiscoverState;
   paper: PaperViewState;
+  portfolio: PortfolioViewState;
   /** Coins tracked on this device: on the watchlist and highlighted in Signals. */
   tracked: string[];
   signals: SignalsViewState;
@@ -102,6 +115,7 @@ export interface Actions {
   setDiscover(patch: Partial<Pick<DiscoverState, "sector" | "tier" | "sort" | "hide">>): void;
   analyzeFromDiscover(id: string): void;
   retryCoin(id: string): void;
+  setPortfolio(patch: Partial<Pick<PortfolioViewState, "test" | "trend">>): void;
   setPaper(patch: Partial<Pick<PaperViewState, "coin" | "focus" | "logStrategy" | "logAll">>): void;
   /** `quiet` remembers the change without redrawing (for things the browser has already drawn, like an opened block). */
   setSignals(patch: Partial<Pick<SignalsViewState, "tier" | "sector" | "risk" | "sort" | "trackedOnly" | "allChanges" | "details" | "longDetails">>, quiet?: boolean): void;

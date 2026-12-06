@@ -49,7 +49,8 @@ async function main(): Promise<number> {
   const next: Saved = { ...r.state, armed };
   for (const p of next.plans) { p.value = p.value.map(round); p.index = p.index.map(round); }
   if (r.days.length || !state.armed) await saveJson(join(DIR, "allocations.json"), next);
-  if (r.trades.length) await saveJson(join(DIR, "allocations-trades.json"), [...log, ...r.trades]);
+  const tidy = (t: PlanTrade): PlanTrade => ({ ...t, price: round(t.price), units: Number(t.units.toPrecision(10)), amount: Number(t.amount.toFixed(4)), cost: Number(t.cost.toFixed(4)) });
+  if (r.trades.length) await saveJson(join(DIR, "allocations-trades.json"), [...log, ...r.trades.map(tidy)]);
 
   const lines = [`## Long-term paper portfolios, run on ${today}`];
   lines.push(r.days.length ? `Traded ${r.days[0]}${r.days.length > 1 ? ` to ${r.days[r.days.length - 1]}` : ""}: ${r.trades.length} trade${r.trades.length === 1 ? "" : "s"}.` : next.startDate ? `Nothing new (last day ${next.lastDate}, markets checked up to ${through}).` : `Switched on ${armed}. The portfolios start with the first €${settings.monthly} on the first day after it on which the funds trade.`);

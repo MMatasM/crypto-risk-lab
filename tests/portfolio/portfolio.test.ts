@@ -167,7 +167,11 @@ describe("the market files", () => {
     // The price falls by the 2 it pays out: with the dividend reinvested the holder has lost nothing.
     const tr = totalReturn({ dates: ["2026-01-05", "2026-01-06", "2026-01-07"], closes: [100, 98, 98], divs: [0, 2, 0] });
     expect(tr.closes[2] / tr.closes[0]).toBeCloseTo(1, 12);
-    expect(tr.closes[2]).toBe(98);
+    expect(tr.closes[0]).toBe(100);
+    // A day's value never changes when later days are added (a paper portfolio must keep its dividends).
+    const longer = totalReturn({ dates: ["2026-01-05", "2026-01-06", "2026-01-07", "2026-01-08"], closes: [100, 98, 98, 95], divs: [0, 2, 0, 3] });
+    expect(longer.closes.slice(0, 3)).toEqual(tr.closes);
+    expect(longer.closes[3]).toBeCloseTo(100, 10);
     const acc = totalReturn({ dates: ["2026-01-05", "2026-01-06"], closes: [100, 103], divs: [0, 0] });
     expect(acc.closes).toEqual([100, 103]);
   });
