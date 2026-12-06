@@ -285,6 +285,10 @@ was written down before the results were looked at.
 - **Bitcoin alone:** with funding 19.0% a year against 9.1% (range −1.1 to +20.4, so not beyond luck), and
   both far behind simply holding Bitcoin (30.8%). Adding stablecoin supply was clearly worse.
 
+- **The second model type agrees.** Boosted trees, which could pick up "only when" patterns, got *worse*
+  with all five sources added: 0.2566 against 0.2497 on 7-day forecasts (+0.0069, range 0.0004 to 0.0134)
+  and 0.2768 against 0.2611 on 30-day forecasts (range −0.0069 to +0.0383).
+
 So the model stays as it is and **no new paper strategy was added**. Funding is the only source that came
 close; it would be the first thing to look at again once a few more years of data exist. More inputs made
 the forecasts worse, not better: with this little signal, extra inputs mostly add noise to learn from.
