@@ -91,3 +91,45 @@ export interface LongTestFile {
     chart: { dates: string[]; series: { key: string; name: string; eq: number[] }[] };
   };
 }
+
+/** One strategy of the new-sources test: the paper "model" strategy traded on one variant's forecasts. */
+export interface SourceStrategyRow extends CurveStats {
+  key: string;
+  name: string;
+  /** Trades per coin per year. */
+  trades: number;
+  years: (number | null)[];
+  yearMdd: (number | null)[];
+  /** How much faster it grew per year than buying and holding, and than the model without the source (95% range). */
+  edgeHold: Boot | null;
+  edgeModel: Boot | null;
+}
+
+/**
+ * public/data/longtest/sources.json: the new-sources test (do Fear & Greed, funding, stablecoin supply,
+ * on-chain activity or CME positioning add forecasting skill?), written by `npm run sourcetest`.
+ */
+export interface SourceTestFile {
+  generatedAt: string;
+  /** The first and the last daily close used. */
+  from: string;
+  through: string;
+  coins: number;
+  /** Coin-days tested, and those left out because a source had no number that day. */
+  samples: number;
+  dropped: number;
+  bootstrapRounds: number;
+  threshold: number;
+  fee: number;
+  slippage: number;
+  sources: { key: string; name: string; provider: string; what: string; limits: string; lag: number; from: string; to: string; inputs: string[] }[];
+  notIncluded: { name: string; why: string }[];
+  variants: { key: string; name: string }[];
+  horizons: Record<string, { folds: number; phases: import("./sources").SourcePhase[] }>;
+  strategies: { from: string; to: string; years: number[]; market: SourceStrategyRow[]; bitcoin: SourceStrategyRow[] };
+  verdicts: import("./sources").SourceVerdict[];
+  /** The verdict in one or two plain sentences. */
+  summary: string;
+  /** Whether boosted trees were tested too. */
+  trees: boolean;
+}

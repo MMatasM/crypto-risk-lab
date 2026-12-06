@@ -62,9 +62,11 @@ republishes the site, all without your PC:
 
 1. **Market scan** (`npm run scan`)
 2. **Forecast** (`npm run forecast`)
-3. **Paper trading** (`npm run paper`)
-4. **Telegram summary** (`npm run notify`), switched off unless you set it up (see below)
-5. **Nightly summary** (`npm run summary`): the app's "Today" block, and an email through GitHub when
+3. **New-information sources** (`npm run signals`): the newest days of the five data series tested in "New
+   information" below
+4. **Paper trading** (`npm run paper`)
+5. **Telegram summary** (`npm run notify`), switched off unless you set it up (see below)
+6. **Nightly summary** (`npm run summary`): the app's "Today" block, and an email through GitHub when
    something meaningful happened (see "Email alerts" below)
 
 A job that fails doesn't stop the ones after it, and the run is still marked failed (red) so GitHub emails
@@ -237,6 +239,53 @@ most traded coins on Bitvavo (its public data has no market caps, so volume stan
   luck would explain: every 95% range includes zero. The top-5 rotation's big total (boosted trees) was made
   in 2020 and 2021; it trailed Bitcoin in each of 2023, 2024 and 2025, and the same rotation on the logistic
   model ended below Bitcoin.
+
+## New information: does anything besides prices help? (tested: no)
+
+Everything above uses prices and volumes only. This test asks whether **other kinds of information** help:
+market mood, what futures traders pay, money waiting on the sidelines, activity on the Bitcoin network, and
+what big traders hold in regulated futures. All of it is free, public, needs no key and has many years of
+daily history. `npm run signals` downloads the newest days each night into `data/signals/` (one small CSV
+file per source; files are only ever extended, never rewritten).
+
+| Source | From | Since | What it tells you | Limits |
+|---|---|---|---|---|
+| **Fear & Greed index** | alternative.me | Feb 2018 | One mood number, 0 (extreme fear) to 100 (extreme greed) | Built largely from price swings and volume, so it mostly repeats what prices already say. A few missing days in 2018 |
+| **Bitcoin perpetual funding** | Deribit (public API) | May 2019 | What traders with borrowed money pay to stay long: high = crowded optimism | One exchange only. Binance and Bybit are bigger but block GitHub's servers; BitMEX refuses automated requests |
+| **Stablecoin supply** | DefiLlama | Nov 2017 | Total dollars in stablecoins: "cash" inside crypto, growing or shrinking | Published with a delay, so the test uses it one day late |
+| **Bitcoin on-chain basics** | Coin Metrics (community data) | 2012 | Active addresses, transactions, fees, mining power, and price against what holders paid (MVRV) | Only the free columns; used one day late |
+| **CME Bitcoin futures positions** | US regulator CFTC (weekly report) | Apr 2018 | Open interest, and what hedge funds and asset managers hold | Weekly: Tuesday's positions are published on Friday, so the test uses them six days late |
+
+**Left out, and why.** *Spot Bitcoin ETF flows:* they exist only since January 2024 (under three years, one
+market phase: far too short for this test) and there is no free official feed, only websites that forbid
+copying. *Open interest on crypto exchanges:* free history goes back weeks, not years; the CME report above
+is the long, official stand-in.
+
+**The test** (`npm run sourcetest`, results in `public/data/longtest/sources.json`, shown in the app under
+Signals) is the same strict one as the long-term test: the same coins and days, training only on the past
+with a gap, weekly steps, 95% ranges by reshuffling whole weeks. Each source is added to the model's inputs
+on its own, and then all together, and compared with the model as it is. Every figure is used only after the
+day it was really published. A source **passes** only if, for 7-day forecasts, all three hold with the whole
+95% range on the right side of zero: better forecasts than the model as it is, better than the plain
+baseline, and a strategy using it that beats the same strategy without it after fee and slippage. That rule
+was written down before the results were looked at.
+
+**Results (399,273 coin-days, June 2019 to November 2026): nothing passed.**
+
+- **7-day forecasts** (lower Brier is better; baseline 0.2469, model as it is 0.2477): adding Fear & Greed
+  made it *worse* (+0.0013, range 0.0001 to 0.0026), so did on-chain (+0.0044) and everything together
+  (+0.0070). Funding (+0.0003), stablecoins (−0.0001) and CME positions (+0.0024) made no difference beyond
+  luck. No source helped in more than 3 of the 8 years.
+- **30-day forecasts:** every source was worse or no different; all together clearly worse (+0.0287).
+- **After costs, whole market:** the model strategy made 11.1% a year; with funding 13.6%, with CME
+  positions 14.3%, with the others less. The two gains are well inside what luck explains (funding: +2.2%
+  a year, range −5.0 to +10.6; CME: +2.8%, range −8.4 to +16.6).
+- **Bitcoin alone:** with funding 19.0% a year against 9.1% (range −1.1 to +20.4, so not beyond luck), and
+  both far behind simply holding Bitcoin (30.8%). Adding stablecoin supply was clearly worse.
+
+So the model stays as it is and **no new paper strategy was added**. Funding is the only source that came
+close; it would be the first thing to look at again once a few more years of data exist. More inputs made
+the forecasts worse, not better: with this little signal, extra inputs mostly add noise to learn from.
 
 ## Email alerts (the "Nightly summary" issue)
 
@@ -418,7 +467,8 @@ click the pencil next to `COINGECKO_DEMO_KEY` and paste the new key.
 | `src/analysis/` | Pure maths, no screen code: `indicators.ts` (SMA, EMA, RSI, MACD, Bollinger, OBV, drawdown), `scoring.ts` (risk/trend scores and rules), `technicals.ts`, `screen.ts` (Discover), `backtest.ts` (the strategy rules and the trading, shared with paper trading) |
 | `src/scan/` | The nightly market scan, pure functions: `scan.ts` (which coins, scores, ranking, what changed), `history.ts` (the price files), `types.ts` (the file formats) |
 | `src/model/` | The forecasting model, pure functions: `features.ts` (inputs and targets), `linear.ts` (logistic and ridge regression), `gbt.ts` (boosted trees), `walkforward.ts` (training, forecasting, the walk-forward test), `metrics.ts` and `report.ts` (scoring against baselines), `track.ts` (the forecast log and live record) |
-| `src/research/` | The long-term test, pure functions: `bitvavo.ts` (candles, matching scan coins to markets), `universe.ts` (which coins, suspended markets), `phases.ts` (scores per market phase, bootstrap by week), `strategies.ts` (the paper trader run on past years), `types.ts` (the report file) |
+| `src/research/` | The long-term test, pure functions: `bitvavo.ts` (candles, matching scan coins to markets), `universe.ts` (which coins, suspended markets), `phases.ts` (scores per market phase, bootstrap by week), `strategies.ts` (the paper trader run on past years), `sources.ts` (the new-information test and its pass rule), `types.ts` (the report files) |
+| `src/signals/` | The new-information sources, pure functions: `sources.ts` (what each source is, reading its answer, the CSV files), `features.ts` (turning them into model inputs without looking ahead) |
 | `src/alerts/` | `nightly.ts`: the nightly summary (the "Today" block and the GitHub issue comment); `summary.ts`: the optional Telegram message |
 | `src/paper/` | Paper trading, pure functions: `trader.ts` (trades each new day, checks fetched prices), `portfolio.ts` (the weekly top-k portfolio and its benchmarks), `summary.ts` (leaderboards, curves), `types.ts` (the file formats) |
 | `src/ui/` | Screens: watchlist, desk and its tabs (including `tabs/forecastTab.ts`), Discover, Signals (`signals.ts`, with the long-term test in `longtest.ts`), Paper trading (`paper.ts`), charts, formatting |
@@ -427,6 +477,8 @@ click the pencil next to `COINGECKO_DEMO_KEY` and paste the new key.
 | `scripts/forecast.ts` | The nightly forecast: retrains, re-tests, forecasts, logs, scores; saves `public/data/model/` and `data/model/log/` |
 | `scripts/bitvavo-history.ts` | Research: downloads Bitvavo's public daily candles into `data/bitvavo/` (not part of the nightly run) |
 | `scripts/longtest.ts` | Research: the long-term test; saves `public/data/longtest/report.json` (not part of the nightly run) |
+| `scripts/signals.ts` | Nightly: downloads the newest days of the new-information sources into `data/signals/` |
+| `scripts/sourcetest.ts` | Research: the new-information test; saves `public/data/longtest/sources.json` (not part of the nightly run) |
 | `scripts/summary.ts` | Writes `public/data/today.json` and posts the nightly summary to the GitHub issue, once per night |
 | `scripts/notify.ts` | Sends the nightly Telegram summary, once per night (switched off) |
 | `scripts/paper-trade.ts` | The nightly paper trader: fetches prices, runs `src/paper/trader.ts`, saves `public/paper/` |

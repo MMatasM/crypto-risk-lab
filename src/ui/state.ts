@@ -6,7 +6,7 @@ import type { Overlays } from "./charts";
 import type { ForecastFile, TrackFile, ValidationFile } from "../model/types";
 import type { PortfolioState, PortfolioTrade } from "../paper/portfolio";
 import type { PaperConfig, PaperState, PaperStrategy, TradeRecord } from "../paper/types";
-import type { LongTestFile } from "../research/types";
+import type { LongTestFile, SourceTestFile } from "../research/types";
 import type { ScanConfig, ScanFile } from "../scan/types";
 
 export type Tab = "overview" | "technicals" | "ranges" | "history" | "signals" | "forecast" | "backtest";
@@ -30,7 +30,7 @@ export interface DiscoverState {
 export interface PaperData { config: PaperConfig; state: PaperState; trades: TradeRecord[]; portfolio?: PortfolioState | null; portfolioTrades?: PortfolioTrade[] }
 
 /** The nightly scan and forecast files, as published with the site (public/data/). */
-export interface SignalsData { scan: ScanFile | null; model: ForecastFile | null; validation: ValidationFile | null; track: TrackFile | null; config: ScanConfig | null; /** The long-term test on Bitvavo history (public/data/longtest/report.json); absent in copies saved before it existed. */ longtest?: LongTestFile | null }
+export interface SignalsData { scan: ScanFile | null; model: ForecastFile | null; validation: ValidationFile | null; track: TrackFile | null; config: ScanConfig | null; /** The long-term test on Bitvavo history (public/data/longtest/report.json); absent in copies saved before it existed. */ longtest?: LongTestFile | null; /** The new-sources test (public/data/longtest/sources.json). */ sources?: SourceTestFile | null }
 
 export interface SignalsViewState {
   data: SignalsData | null;

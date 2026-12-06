@@ -1,0 +1,37 @@
+{
+  "fng": {
+    "from": "2018-02-01",
+    "to": "2026-12-05",
+    "days": 3226,
+    "checked": "2026-12-06",
+    "problem": null
+  },
+  "funding": {
+    "from": "2019-05-01",
+    "to": "2026-12-05",
+    "days": 2776,
+    "checked": "2026-12-06",
+    "problem": null
+  },
+  "stable": {
+    "from": "2017-11-29",
+    "to": "2026-12-05",
+    "days": 3294,
+    "checked": "2026-12-06",
+    "problem": null
+  },
+  "onchain": {
+    "from": "2012-01-01",
+    "to": "2026-12-05",
+    "days": 5453,
+    "checked": "2026-12-06",
+    "problem": null
+  },
+  "cme": {
+    "from": "2018-04-10",
+    "to": "2026-12-01",
+    "days": 452,
+    "checked": "2026-12-06",
+    "problem": null
+  }
+}

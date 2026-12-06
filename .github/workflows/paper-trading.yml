@@ -60,6 +60,11 @@ jobs:
         id: forecast
         continue-on-error: true
         run: npm run forecast
+      # Free public series that are not prices (Fear & Greed, funding, stablecoins, on-chain, CME positions): data/signals/.
+      - name: New-information sources
+        id: signals
+        continue-on-error: true
+        run: npm run signals
       - name: Paper trading
         id: paper
         continue-on-error: true
@@ -82,6 +87,7 @@ jobs:
           STEP_TEST: ${{ steps.test.outcome }}
           STEP_SCAN: ${{ steps.scan.outcome }}
           STEP_FORECAST: ${{ steps.forecast.outcome }}
+          STEP_SIGNALS: ${{ steps.signals.outcome }}
           STEP_PAPER: ${{ steps.paper.outcome }}
         run: npm run summary
       - name: Save the results
@@ -120,7 +126,7 @@ jobs:
 
           cc @$GITHUB_REPOSITORY_OWNER"
       - name: Mark the run failed if a step failed
-        if: always() && (steps.scan.outcome == 'failure' || steps.forecast.outcome == 'failure' || steps.paper.outcome == 'failure' || steps.notify.outcome == 'failure' || steps.summary.outcome == 'failure')
+        if: always() && (steps.scan.outcome == 'failure' || steps.forecast.outcome == 'failure' || steps.signals.outcome == 'failure' || steps.paper.outcome == 'failure' || steps.notify.outcome == 'failure' || steps.summary.outcome == 'failure')
         run: |
-          echo "Scan: ${{ steps.scan.outcome }}, forecast: ${{ steps.forecast.outcome }}, paper trading: ${{ steps.paper.outcome }}, Telegram: ${{ steps.notify.outcome }}, summary: ${{ steps.summary.outcome }}. See the step logs above."
+          echo "Scan: ${{ steps.scan.outcome }}, forecast: ${{ steps.forecast.outcome }}, new sources: ${{ steps.signals.outcome }}, paper trading: ${{ steps.paper.outcome }}, Telegram: ${{ steps.notify.outcome }}, summary: ${{ steps.summary.outcome }}. See the step logs above."
           exit 1
