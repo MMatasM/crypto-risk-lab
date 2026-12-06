@@ -3,6 +3,8 @@
 #   2. Forecast: retrain the models, test them again on past data, log tonight's forecasts, score the old ones.
 #   3. Paper trading (fake money, real prices): trade the finished days not yet traded.
 #   4. Telegram summary: one message, only when something happened, only if the bot is set up (see README.md).
+#   5. Nightly summary: writes the app's "Today" block and, when something meaningful happened, adds a short
+#      comment to the pinned issue "Nightly summary". GitHub emails that comment to you (no secrets needed).
 # Then save the results back to the repository and republish the site.
 # Safe to run by hand any time (Actions -> Nightly run -> Run workflow): a day is never scanned or traded
 # twice, and missed days are caught up in order. A step that fails doesn't stop the ones after it; the run
@@ -15,6 +17,9 @@ name: Nightly run
 on:
   schedule:
     - cron: "30 0 * * *" # 00:30 UTC every day (GitHub may start it a little late)
+  push:
+    branches: [main]
+    paths: [".github/run-nightly"]
   workflow_dispatch:
     inputs:
       telegram_test:
@@ -24,6 +29,7 @@ on:
 
 permissions:
   contents: write # commit the updated results
+  issues: write # add the nightly summary as a comment on the "Nightly summary" issue
   actions: write # start the "Deploy to GitHub Pages" workflow afterwards
 
 concurrency:
@@ -44,6 +50,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Test (never trade with broken code)
+        id: test
         run: npm test
       - name: Market scan
         id: scan
@@ -65,6 +72,18 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           NOTIFY_TEST: ${{ inputs.telegram_test }}
         run: npm run notify
+      # Runs even when a step above failed, so the failure itself is reported.
+      - name: Nightly summary (a comment on the "Nightly summary" issue, which GitHub emails to you)
+        id: summary
+        if: always()
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          STEP_TEST: ${{ steps.test.outcome }}
+          STEP_SCAN: ${{ steps.scan.outcome }}
+          STEP_FORECAST: ${{ steps.forecast.outcome }}
+          STEP_PAPER: ${{ steps.paper.outcome }}
+        run: npm run summary
       - name: Save the results
         id: save
         run: |
@@ -82,12 +101,26 @@ jobs:
           echo "changed=true" >> "$GITHUB_OUTPUT"
       # A push made by a workflow doesn't start other workflows, so start the deploy explicitly.
       - name: Republish the site
+        id: republish
         if: steps.save.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run deploy.yml --ref main
-      - name: Mark the run failed if a step failed
-        if: steps.scan.outcome == 'failure' || steps.forecast.outcome == 'failure' || steps.paper.outcome == 'failure' || steps.notify.outcome == 'failure'
+      # The last resort: when the summary itself couldn't run (or saving or republishing failed), say so in plain words.
+      - name: Report a failure the summary couldn't
+        if: always() && (steps.summary.outcome != 'success' || steps.save.outcome == 'failure' || steps.republish.outcome == 'failure')
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          echo "Scan: ${{ steps.scan.outcome }}, forecast: ${{ steps.forecast.outcome }}, paper trading: ${{ steps.paper.outcome }}, Telegram: ${{ steps.notify.outcome }}. See the step logs above."
+          n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state all --search '"Nightly summary" in:title' --json number,title --jq '[.[] | select(.title == "Nightly summary")][0].number // empty')
+          if [ -z "$n" ]; then n=$(gh issue create --repo "$GITHUB_REPOSITORY" --title "Nightly summary" --body "The nightly run adds a short comment here when something meaningful happened. GitHub emails each comment to the repository's owner." | grep -o '[0-9]*); fi
+          gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "**The nightly run failed** (summary: ${{ steps.summary.outcome }}, saving the results: ${{ steps.save.outcome }}, republishing: ${{ steps.republish.outcome }}). Details: $RUN_URL
+
+          cc @$GITHUB_REPOSITORY_OWNER"
+      - name: Mark the run failed if a step failed
+        if: always() && (steps.scan.outcome == 'failure' || steps.forecast.outcome == 'failure' || steps.paper.outcome == 'failure' || steps.notify.outcome == 'failure' || steps.summary.outcome == 'failure')
+        run: |
+          echo "Scan: ${{ steps.scan.outcome }}, forecast: ${{ steps.forecast.outcome }}, paper trading: ${{ steps.paper.outcome }}, Telegram: ${{ steps.notify.outcome }}, summary: ${{ steps.summary.outcome }}. See the step logs above."
           exit 1

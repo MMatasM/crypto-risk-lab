@@ -22,6 +22,7 @@ npm run preview    # serves dist/ at http://localhost:4173 to try the built app
 npm run scan       # runs the market scan once (normally GitHub does this every night)
 npm run forecast   # retrains and tests the forecasting model on the saved prices (no network needed)
 npm run paper      # runs the paper trader once (normally GitHub does this every night)
+npm run summary    # prints the nightly summary and rewrites the app's "Today" block (posts only on GitHub)
 npm run notify     # prints the Telegram summary for the last night (sends it only if the bot is set up)
 ```
 
@@ -62,7 +63,9 @@ republishes the site, all without your PC:
 1. **Market scan** (`npm run scan`)
 2. **Forecast** (`npm run forecast`)
 3. **Paper trading** (`npm run paper`)
-4. **Telegram summary** (`npm run notify`), if you have set it up (see below)
+4. **Telegram summary** (`npm run notify`), switched off unless you set it up (see below)
+5. **Nightly summary** (`npm run summary`): the app's "Today" block, and an email through GitHub when
+   something meaningful happened (see "Email alerts" below)
 
 A job that fails doesn't stop the ones after it, and the run is still marked failed (red) so GitHub emails
 you. You can start it by hand any time: GitHub, **Actions** tab, **Nightly run**, **Run workflow**. Running it
@@ -235,7 +238,43 @@ most traded coins on Bitvavo (its public data has no market caps, so volume stan
   in 2020 and 2021; it trailed Bitcoin in each of 2023, 2024 and 2025, and the same rotation on the logistic
   model ended below Bitcoin.
 
-## Telegram alerts (optional)
+## Email alerts (the "Nightly summary" issue)
+
+No secrets, no outside service: the nightly run adds a short comment to one pinned GitHub issue called
+**Nightly summary**, and GitHub emails comments on your own repository to you. The issue is created (and
+pinned) by the first run that has something to say.
+
+**A comment is added only when something meaningful happened:**
+
+- a paper strategy traded (the weekly DCA buys are on a timetable and don't count),
+- a trend rule flipped for Bitcoin or Ethereum: the close crossed its 50-day average, the 20-day average
+  crossed the 50-day, or MACD crossed its signal line. This comes a day *before* the paper trade it causes,
+  because a rule decides after one close and trades at the next,
+- a tracked coin (the `watchlist` in `public/data/scan/config.json`) moved more than twice its usual daily move,
+- a step of the nightly run failed.
+
+On a quiet night nothing is posted. A night is reported once (`data/summary.json` remembers the last one).
+Each comment ends with `cc @<you>`, a mention, so GitHub notifies you whatever your watch settings are.
+
+**Make sure the emails arrive (check once):**
+
+1. On GitHub, click your picture (top right), **Settings**, then **Notifications** in the left menu.
+2. Under **Subscriptions**, next to **Participating, @mentions and custom**, tick **Email** (and **On GitHub**
+   if you also want the bell). That alone is enough, because every comment mentions you.
+3. Optional, as a second route: open the repository, press **Watch** (top right) and choose **All Activity**,
+   or **Custom** with **Issues** ticked; then also tick **Email** next to **Watching** on the settings page.
+4. Check the address under **Default notifications email** on the same page, and look in the spam folder the
+   first time. The emails come from `notifications@github.com`.
+
+To stop them: open the issue and press **Unsubscribe**, or close the notifications box in step 2. Please
+leave the issue open; if it is deleted the next run makes a new one.
+
+The same step writes `public/data/today.json`, the "Today" block at the top of the app.
+
+## Telegram alerts (optional, switched off)
+
+Not in use: the two secrets below aren't set, so nothing is ever sent. The email alerts above replace it.
+The instructions stay here in case you want it later.
 
 One message a night at most, and only when something happened: a tracked coin (the `watchlist` in
 `public/data/scan/config.json`) changed classification or moved more than twice its usual daily move, the
@@ -380,7 +419,7 @@ click the pencil next to `COINGECKO_DEMO_KEY` and paste the new key.
 | `src/scan/` | The nightly market scan, pure functions: `scan.ts` (which coins, scores, ranking, what changed), `history.ts` (the price files), `types.ts` (the file formats) |
 | `src/model/` | The forecasting model, pure functions: `features.ts` (inputs and targets), `linear.ts` (logistic and ridge regression), `gbt.ts` (boosted trees), `walkforward.ts` (training, forecasting, the walk-forward test), `metrics.ts` and `report.ts` (scoring against baselines), `track.ts` (the forecast log and live record) |
 | `src/research/` | The long-term test, pure functions: `bitvavo.ts` (candles, matching scan coins to markets), `universe.ts` (which coins, suspended markets), `phases.ts` (scores per market phase, bootstrap by week), `strategies.ts` (the paper trader run on past years), `types.ts` (the report file) |
-| `src/alerts/` | `summary.ts`: what goes into the nightly Telegram message |
+| `src/alerts/` | `nightly.ts`: the nightly summary (the "Today" block and the GitHub issue comment); `summary.ts`: the optional Telegram message |
 | `src/paper/` | Paper trading, pure functions: `trader.ts` (trades each new day, checks fetched prices), `portfolio.ts` (the weekly top-k portfolio and its benchmarks), `summary.ts` (leaderboards, curves), `types.ts` (the file formats) |
 | `src/ui/` | Screens: watchlist, desk and its tabs (including `tabs/forecastTab.ts`), Discover, Signals (`signals.ts`, with the long-term test in `longtest.ts`), Paper trading (`paper.ts`), charts, formatting |
 | `src/app.ts` | Connects data, analysis and screens |
@@ -388,7 +427,8 @@ click the pencil next to `COINGECKO_DEMO_KEY` and paste the new key.
 | `scripts/forecast.ts` | The nightly forecast: retrains, re-tests, forecasts, logs, scores; saves `public/data/model/` and `data/model/log/` |
 | `scripts/bitvavo-history.ts` | Research: downloads Bitvavo's public daily candles into `data/bitvavo/` (not part of the nightly run) |
 | `scripts/longtest.ts` | Research: the long-term test; saves `public/data/longtest/report.json` (not part of the nightly run) |
-| `scripts/notify.ts` | Sends the nightly Telegram summary, once per night |
+| `scripts/summary.ts` | Writes `public/data/today.json` and posts the nightly summary to the GitHub issue, once per night |
+| `scripts/notify.ts` | Sends the nightly Telegram summary, once per night (switched off) |
 | `scripts/paper-trade.ts` | The nightly paper trader: fetches prices, runs `src/paper/trader.ts`, saves `public/paper/` |
 | `tests/` | Vitest unit tests |
 | `public/` | Icons (`npm run icons` rebuilds the PNGs from `favicon.svg`), `paper/` (paper trading files) and `data/` (scan results and forecasts) |

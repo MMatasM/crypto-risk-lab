@@ -16,6 +16,7 @@
     "forecast": "tsx scripts/forecast.ts",
     "paper": "tsx scripts/paper-trade.ts",
     "notify": "tsx scripts/notify.ts",
+    "summary": "tsx scripts/summary.ts",
     "bitvavo": "tsx scripts/bitvavo-history.ts",
     "longtest": "tsx scripts/longtest.ts"
   },

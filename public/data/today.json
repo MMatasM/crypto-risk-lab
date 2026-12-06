@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-05",
+  "since": "2026-12-04",
+  "regime": {
+    "key": "down",
+    "title": "Downtrend: Bitcoin is below its 50- and 200-day averages",
+    "text": "Bitcoin closed at €39,751: 36.9% below its 50-day average, 36.2% below its 200-day average, −52% from its 1-year high."
+  },
+  "btc": {
+    "close": 39751,
+    "ret1": -0.0509804,
+    "ret7": -0.266613,
+    "ret30": -0.412779,
+    "sma50": 62988.7,
+    "sma200": 62257.6,
+    "fromHigh": -0.522283
+  },
+  "coins": [
+    {"id":"bitcoin","name":"Bitcoin","close":39751,"ret1":-0.0509804,"rules":[{"key":"sma","name":"Above 50-day average","in":false,"flipped":false},{"key":"cross","name":"20/50 crossover","in":false,"flipped":false},{"key":"macd","name":"MACD above signal","in":false,"flipped":false}],"model":{"p":0.4651,"in":false}},
+    {"id":"ethereum","name":"Ethereum","close":1226.92,"ret1":-0.059037,"rules":[{"key":"sma","name":"Above 50-day average","in":false,"flipped":false},{"key":"cross","name":"20/50 crossover","in":false,"flipped":false},{"key":"macd","name":"MACD above signal","in":false,"flipped":true}],"model":{"p":0.4409,"in":false}}
+  ],
+  "portfolio": {
+    "invested": false,
+    "text": "Bitcoin closed below its 50-day average, so the portfolio is in cash."
+  },
+  "changes": ["Ethereum: MACD fell below its signal line (the rule goes to cash)","Ethereum: fell 5.9% in a day, 2.1 times its usual daily move","Monero: fell 12.7% in a day, 2.9 times its usual daily move","Paper trade, Bitcoin: sold (MACD above signal)","Paper trade, XRP: sold (MACD above signal)"],
+  "leaderboard": "Paper trading since 18 Nov 2026: best above 50-day average 0.0%, buy and hold −30.3%, top-5 portfolio 0.0% against buy and hold Bitcoin −26.1%.",
+  "problems": []
+}
