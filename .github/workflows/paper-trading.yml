@@ -133,7 +133,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state all --search '"Nightly summary" in:title' --json number,title --jq '[.[] | select(.title == "Nightly summary")][0].number // empty')
-          if [ -z "$n" ]; then n=$(gh issue create --repo "$GITHUB_REPOSITORY" --title "Nightly summary" --body "The nightly run adds a short comment here when something meaningful happened. GitHub emails each comment to the repository's owner." | grep -o '[0-9]*
+          if [ -z "$n" ]; then n=$(gh issue create --repo "$GITHUB_REPOSITORY" --title "Nightly summary" --body "The nightly run adds a short comment here when something meaningful happened. GitHub emails each comment to the repository's owner." | grep -o '[0-9]*$'); fi
           gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "**The nightly run failed** (summary: ${{ steps.summary.outcome }}, saving the results: ${{ steps.save.outcome }}, republishing: ${{ steps.republish.outcome }}). Details: $RUN_URL
 
           cc @$GITHUB_REPOSITORY_OWNER"
@@ -141,13 +141,4 @@ jobs:
         if: always() && (steps.scan.outcome == 'failure' || steps.forecast.outcome == 'failure' || steps.signals.outcome == 'failure' || steps.paper.outcome == 'failure' || steps.markets.outcome == 'failure' || steps.allocations.outcome == 'failure' || steps.notify.outcome == 'failure' || steps.summary.outcome == 'failure')
         run: |
           echo "Scan: ${{ steps.scan.outcome }}, forecast: ${{ steps.forecast.outcome }}, new sources: ${{ steps.signals.outcome }}, paper trading: ${{ steps.paper.outcome }}, other markets: ${{ steps.markets.outcome }}, long-term portfolios: ${{ steps.allocations.outcome }}, Telegram: ${{ steps.notify.outcome }}, summary: ${{ steps.summary.outcome }}. See the step logs above."
-          exit 1
-); fi
-          gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "**The nightly run failed** (summary: ${{ steps.summary.outcome }}, saving the results: ${{ steps.save.outcome }}, republishing: ${{ steps.republish.outcome }}). Details: $RUN_URL
-
-          cc @$GITHUB_REPOSITORY_OWNER"
-      - name: Mark the run failed if a step failed
-        if: always() && (steps.scan.outcome == 'failure' || steps.forecast.outcome == 'failure' || steps.signals.outcome == 'failure' || steps.paper.outcome == 'failure' || steps.notify.outcome == 'failure' || steps.summary.outcome == 'failure')
-        run: |
-          echo "Scan: ${{ steps.scan.outcome }}, forecast: ${{ steps.forecast.outcome }}, new sources: ${{ steps.signals.outcome }}, paper trading: ${{ steps.paper.outcome }}, Telegram: ${{ steps.notify.outcome }}, summary: ${{ steps.summary.outcome }}. See the step logs above."
           exit 1

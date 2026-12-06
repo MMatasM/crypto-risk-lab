@@ -397,7 +397,10 @@ Each comment ends with `cc @<you>`, a mention, so GitHub notifies you whatever y
 To stop them: open the issue and press **Unsubscribe**, or close the notifications box in step 2. Please
 leave the issue open; if it is deleted the next run makes a new one.
 
-The same step writes `public/data/today.json`, the "Today" block at the top of the app.
+The same step writes `public/data/today.json`, which the app shows as the **Today** block above every view:
+the market regime (Bitcoin above or below its 50- and 200-day averages), what each trend rule and the model
+say for Bitcoin and Ethereum, what changed overnight, and the paper leaderboard in one line. On a phone the
+details start folded; "Show details" opens them and the choice is remembered.
 
 ## Telegram alerts (optional, switched off)
 
@@ -551,7 +554,7 @@ click the pencil next to `COINGECKO_DEMO_KEY` and paste the new key.
 | `src/portfolio/` | The long-term portfolios, pure functions: `markets.ts` (the funds, reading Yahoo's answer, the CSV files, dividends), `engine.ts` (monthly contributions, yearly rebalance, the trend rule, results), `types.ts` (the file formats) |
 | `src/alerts/` | `nightly.ts`: the nightly summary (the "Today" block and the GitHub issue comment); `summary.ts`: the optional Telegram message |
 | `src/paper/` | Paper trading, pure functions: `trader.ts` (trades each new day, checks fetched prices), `portfolio.ts` (the weekly top-k portfolio and its benchmarks), `summary.ts` (leaderboards, curves), `types.ts` (the file formats) |
-| `src/ui/` | Screens: watchlist, desk and its tabs (including `tabs/forecastTab.ts`), Discover, Signals (`signals.ts`, with the long-term test in `longtest.ts`), Paper trading (`paper.ts`), Portfolio (`portfolio.ts`), charts, formatting |
+| `src/ui/` | Screens: watchlist, desk and its tabs (including `tabs/forecastTab.ts`), Discover, Signals (`signals.ts`, with the long-term test in `longtest.ts`), Paper trading (`paper.ts`), Portfolio (`portfolio.ts`), the Today block (`today.ts`), charts, formatting |
 | `src/app.ts` | Connects data, analysis and screens |
 | `scripts/scan.ts` | The nightly market scan: fetches the newest days, runs `src/scan/scan.ts`, saves `data/history/` and `public/data/scan/` |
 | `scripts/forecast.ts` | The nightly forecast: retrains, re-tests, forecasts, logs, scores; saves `public/data/model/` and `data/model/log/` |

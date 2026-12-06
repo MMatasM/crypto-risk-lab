@@ -192,3 +192,20 @@ details.more .note{margin:6px 0 10px}
   table.sig .coinname b{display:inline-block;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
   .disc{padding:14px 12px}
 }
+
+/* The "Today" block above every view. */
+.today{max-width:1280px;margin:0 auto 14px;padding:14px 16px}
+.today-head{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.today h2{font-size:1.05rem;margin:4px 0 0;line-height:1.35}
+.today h2 .pill{vertical-align:2px;margin-right:4px}
+.today h3{font-size:.9rem;margin:0 0 6px}
+.today-head .btn{flex:none}
+.today-line{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font-size:.9rem;color:var(--muted)}
+.today-line b{color:var(--ink);font-weight:600} .today-line b.up{color:var(--good)} .today-line b.down{color:var(--bad)}
+.today-grid{display:grid;gap:16px;margin-top:14px}
+@media (min-width:860px){.today-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.today ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:.9rem}
+.today .note{margin:8px 0 0}
+.today td,.today th{padding:6px 8px}
+.today-new{font-size:.72rem;font-weight:600;color:var(--warn);white-space:nowrap}
+@media (max-width:560px){.today{padding:12px}.today td:first-child{font-size:.84rem}}

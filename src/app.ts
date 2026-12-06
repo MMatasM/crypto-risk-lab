@@ -15,11 +15,13 @@ import { esc, stamp } from "./ui/format";
 import { renderPaper } from "./ui/paper";
 import { renderPortfolio, type PortfolioData } from "./ui/portfolio";
 import { renderSignals } from "./ui/signals";
+import { renderToday } from "./ui/today";
+import type { TodayFile } from "./alerts/nightly";
 import type { Actions, AppState, DiscoverState, PaperData, SignalsData, SignalsViewState, View } from "./ui/state";
 import { renderList } from "./ui/watchlist";
 
 const DEFAULT_WATCH = ["bitcoin", "ethereum", "ripple", "solana", "monero"];
-const K = { key: "crl.key", watch: "crl.watch", sel: "crl.sel", ta: "crl.ta", disc: "crl.disc", pace: "crl.pace", track: "crl.track", sig: "crl.sig" };
+const K = { key: "crl.key", watch: "crl.watch", sel: "crl.sel", ta: "crl.ta", disc: "crl.disc", pace: "crl.pace", track: "crl.track", sig: "crl.sig", today: "crl.today" };
 const VIEWS: View[] = ["analyze", "discover", "signals", "paper", "portfolio"];
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -238,6 +240,19 @@ export function startApp() {
     renderPaper(s, actions);
   }
 
+  /**
+   * The "Today" block above every view (public/data/today.json, written by the nightly run). The last copy is
+   * kept for offline use; on a phone the details start closed, and the choice is remembered.
+   */
+  const TODAY_KEY = CACHE_PREFIX + "today";
+  let today = store.get<TodayFile | null>(TODAY_KEY, null);
+  let todayOpen = store.get<boolean>(K.today, innerWidth >= 700);
+  const drawToday = () => renderToday(today, todayOpen, new Date().toISOString().slice(0, 10), () => { todayOpen = !todayOpen; store.set(K.today, todayOpen); drawToday(); });
+  async function loadToday() {
+    drawToday();
+    try { const t = await getFile("./data/today.json"); if (t) { today = t; store.set(TODAY_KEY, t); drawToday(); } } catch { /* the saved copy stays */ }
+  }
+
   /** The long-term portfolios: the backtest (public/data/portfolio/) and the paper portfolios (public/paper/allocations*.json). */
   const PORTFOLIO_KEY = CACHE_PREFIX + "portfolio";
   async function loadPortfolio() {
@@ -364,7 +379,7 @@ export function startApp() {
 
   // ----- Views, refresh, settings -----
   for (const x of VIEWS) $("v-" + x).onclick = () => actions.setView(x);
-  $("refresh").onclick = () => { if (s.view === "discover") void loadDiscover(true); else if (s.view === "paper") void loadPaper(); else if (s.view === "portfolio") void loadPortfolio(); else if (s.view === "signals") void loadSignals(); else { void loadAll(true); void loadSignals(); } };
+  $("refresh").onclick = () => { void loadToday(); if (s.view === "discover") void loadDiscover(true); else if (s.view === "paper") void loadPaper(); else if (s.view === "portfolio") void loadPortfolio(); else if (s.view === "signals") void loadSignals(); else { void loadAll(true); void loadSignals(); } };
 
   const sb = $("settings-btn"), sp = $("settings"), kIn = $<HTMLInputElement>("key"), kMsg = $("key-msg");
   const keyMsg = (t: string, ok: boolean | null) => { kMsg.textContent = t; kMsg.className = "key-msg" + (ok === true ? " ok" : ok === false ? " bad" : ""); };
@@ -409,4 +424,5 @@ export function startApp() {
   const startView = location.hash.slice(1) as View;
   if (startView !== "analyze" && VIEWS.includes(startView)) actions.setView(startView);
   if (startView !== "signals") void loadSignals();
+  void loadToday();
 }
