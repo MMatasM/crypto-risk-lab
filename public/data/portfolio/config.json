@@ -1,0 +1,24 @@
+{
+  "monthly": 100,
+  "etfCost": 0.0015,
+  "cryptoFee": 0.0025,
+  "cryptoSlippage": 0.001,
+  "trendDays": 50,
+  "plans": [
+    { "key": "stocks", "name": "100% world stocks", "weights": { "world": 1 }, "trend": false },
+    { "key": "s90-btc10", "name": "90% stocks, 10% Bitcoin", "weights": { "world": 0.9, "bitcoin": 0.1 }, "trend": false },
+    { "key": "s90-btc10-trend", "name": "90% stocks, 10% Bitcoin, trend rule", "weights": { "world": 0.9, "bitcoin": 0.1 }, "trend": true },
+    { "key": "s80-btc20", "name": "80% stocks, 20% Bitcoin", "weights": { "world": 0.8, "bitcoin": 0.2 }, "trend": false },
+    { "key": "s80-btc20-trend", "name": "80% stocks, 20% Bitcoin, trend rule", "weights": { "world": 0.8, "bitcoin": 0.2 }, "trend": true },
+    { "key": "s80-btc14-eth6", "name": "80% stocks, 14% Bitcoin, 6% Ethereum", "weights": { "world": 0.8, "bitcoin": 0.14, "ethereum": 0.06 }, "trend": false },
+    { "key": "s80-btc14-eth6-trend", "name": "80% stocks, 14% Bitcoin, 6% Ethereum, trend rule", "weights": { "world": 0.8, "bitcoin": 0.14, "ethereum": 0.06 }, "trend": true },
+    { "key": "s60-b30-btc10", "name": "60% stocks, 30% short bonds, 10% Bitcoin", "weights": { "world": 0.6, "bonds": 0.3, "bitcoin": 0.1 }, "trend": false },
+    { "key": "s60-b30-btc10-trend", "name": "60% stocks, 30% short bonds, 10% Bitcoin, trend rule", "weights": { "world": 0.6, "bonds": 0.3, "bitcoin": 0.1 }, "trend": true },
+    { "key": "bitcoin", "name": "100% Bitcoin (for comparison)", "weights": { "bitcoin": 1 }, "trend": false, "reference": true },
+    { "key": "bitcoin-trend", "name": "100% Bitcoin, trend rule (for comparison)", "weights": { "bitcoin": 1 }, "trend": true, "reference": true }
+  ],
+  "backtests": [
+    { "key": "long", "title": "Since 2015: stocks and Bitcoin", "from": "2015-01-01" },
+    { "key": "eth", "title": "Since 2018: with Ethereum in the crypto part", "from": "2018-01-01" }
+  ]
+}
