@@ -3,49 +3,49 @@
     "from": "2009-09-25",
     "to": "2026-12-04",
     "days": 4401,
-    "checked": "2026-12-06",
+    "checked": "2026-12-07",
     "problem": null
   },
   "VWCE.DE": {
     "from": "2019-07-29",
     "to": "2026-12-04",
     "days": 1871,
-    "checked": "2026-12-06",
+    "checked": "2026-12-07",
     "problem": null
   },
   "SXR8.DE": {
     "from": "2010-05-19",
     "to": "2026-12-04",
     "days": 4205,
-    "checked": "2026-12-06",
+    "checked": "2026-12-07",
     "problem": null
   },
   "EXSA.DE": {
     "from": "2008-01-02",
     "to": "2026-12-04",
     "days": 4807,
-    "checked": "2026-12-06",
+    "checked": "2026-12-07",
     "problem": null
   },
   "IBGS.AS": {
     "from": "2008-01-02",
     "to": "2026-12-04",
     "days": 4844,
-    "checked": "2026-12-06",
+    "checked": "2026-12-07",
     "problem": null
   },
   "BTC-EUR": {
     "from": "2014-09-17",
-    "to": "2026-12-05",
-    "days": 4463,
-    "checked": "2026-12-06",
+    "to": "2026-12-06",
+    "days": 4464,
+    "checked": "2026-12-07",
     "problem": null
   },
   "ETH-EUR": {
     "from": "2017-11-11",
-    "to": "2026-12-05",
-    "days": 3312,
-    "checked": "2026-12-06",
+    "to": "2026-12-06",
+    "days": 3313,
+    "checked": "2026-12-07",
     "problem": null
   }
 }
