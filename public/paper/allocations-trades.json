@@ -1,0 +1,18 @@
+[
+  {"date":"2026-12-07","plan":"stocks","asset":"world","side":"buy","price":127.78,"units":0.7814211927,"amount":100,"cost":0.15,"reason":"Monthly contribution"},
+  {"date":"2026-12-07","plan":"s90-btc10","asset":"world","side":"buy","price":127.78,"units":0.7032790734,"amount":90,"cost":0.135,"reason":"Monthly contribution"},
+  {"date":"2026-12-07","plan":"s90-btc10","asset":"bitcoin","side":"buy","price":43602.39,"units":0.0002285430913,"amount":10,"cost":0.035,"reason":"Monthly contribution"},
+  {"date":"2026-12-07","plan":"s90-btc10-trend","asset":"world","side":"buy","price":127.78,"units":0.7032790734,"amount":90,"cost":0.135,"reason":"Monthly contribution"},
+  {"date":"2026-12-07","plan":"s80-btc20","asset":"world","side":"buy","price":127.78,"units":0.6251369541,"amount":80,"cost":0.12,"reason":"Monthly contribution"},
+  {"date":"2026-12-07","plan":"s80-btc20","asset":"bitcoin","side":"buy","price":43602.39,"units":0.0004570861827,"amount":20,"cost":0.0699,"reason":"Monthly contribution"},
+  {"date":"2026-12-07","plan":"s80-btc20-trend","asset":"world","side":"buy","price":127.78,"units":0.6251369541,"amount":80,"cost":0.12,"reason":"Monthly contribution"},
+  {"date":"2026-12-07","plan":"s80-btc14-eth6","asset":"world","side":"buy","price":127.78,"units":0.6251369541,"amount":80,"cost":0.12,"reason":"Monthly contribution"},
+  {"date":"2026-12-07","plan":"s80-btc14-eth6","asset":"bitcoin","side":"buy","price":43602.39,"units":0.0003199603279,"amount":14,"cost":0.049,"reason":"Monthly contribution"},
+  {"date":"2026-12-07","plan":"s80-btc14-eth6","asset":"ethereum","side":"buy","price":1326.465,"units":0.004507480408,"amount":6,"cost":0.021,"reason":"Monthly contribution"},
+  {"date":"2026-12-07","plan":"s80-btc14-eth6-trend","asset":"world","side":"buy","price":127.78,"units":0.6251369541,"amount":80,"cost":0.12,"reason":"Monthly contribution"},
+  {"date":"2026-12-07","plan":"s60-b30-btc10","asset":"world","side":"buy","price":127.78,"units":0.4688527156,"amount":60,"cost":0.09,"reason":"Monthly contribution"},
+  {"date":"2026-12-07","plan":"s60-b30-btc10","asset":"bonds","side":"buy","price":155.9448,"units":0.1920871953,"amount":30,"cost":0.045,"reason":"Monthly contribution"},
+  {"date":"2026-12-07","plan":"s60-b30-btc10","asset":"bitcoin","side":"buy","price":43602.39,"units":0.0002285430913,"amount":10,"cost":0.035,"reason":"Monthly contribution"},
+  {"date":"2026-12-07","plan":"s60-b30-btc10-trend","asset":"world","side":"buy","price":127.78,"units":0.4688527156,"amount":60,"cost":0.09,"reason":"Monthly contribution"},
+  {"date":"2026-12-07","plan":"s60-b30-btc10-trend","asset":"bonds","side":"buy","price":155.9448,"units":0.1920871953,"amount":30,"cost":0.045,"reason":"Monthly contribution"}
+]
