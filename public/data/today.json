@@ -1,29 +1,29 @@
 {
-  "date": "2026-12-15",
-  "since": "2026-12-14",
+  "date": "2026-12-16",
+  "since": "2026-12-15",
   "regime": {
     "key": "down",
     "title": "Downtrend: Bitcoin is below its 50- and 200-day averages",
-    "text": "Bitcoin closed at €41,128: 28.0% below its 50-day average, 32.8% below its 200-day average, −51% from its 1-year high."
+    "text": "Bitcoin closed at €41,229: 27.1% below its 50-day average, 32.5% below its 200-day average, −50% from its 1-year high."
   },
   "btc": {
-    "close": 41128,
-    "ret1": -0.0334004,
-    "ret7": -0.055266,
-    "ret30": -0.305691,
-    "sma50": 57151.6,
-    "sma200": 61172.3,
-    "fromHigh": -0.505735
+    "close": 41229.4,
+    "ret1": 0.0024653,
+    "ret7": -0.109586,
+    "ret30": -0.300648,
+    "sma50": 56523.8,
+    "sma200": 61062,
+    "fromHigh": -0.504516
   },
   "coins": [
-    {"id":"bitcoin","name":"Bitcoin","close":41128,"ret1":-0.0334004,"rules":[{"key":"sma","name":"Above 50-day average","in":false,"flipped":false},{"key":"cross","name":"20/50 crossover","in":false,"flipped":false},{"key":"macd","name":"MACD above signal","in":true,"flipped":false}],"model":{"p":0.4166,"in":false}},
-    {"id":"ethereum","name":"Ethereum","close":1281.95,"ret1":-0.00465176,"rules":[{"key":"sma","name":"Above 50-day average","in":false,"flipped":false},{"key":"cross","name":"20/50 crossover","in":false,"flipped":false},{"key":"macd","name":"MACD above signal","in":true,"flipped":false}],"model":{"p":0.4208,"in":false}}
+    {"id":"bitcoin","name":"Bitcoin","close":41229.4,"ret1":0.0024653,"rules":[{"key":"sma","name":"Above 50-day average","in":false,"flipped":false},{"key":"cross","name":"20/50 crossover","in":false,"flipped":false},{"key":"macd","name":"MACD above signal","in":true,"flipped":false}],"model":{"p":0.4281,"in":false}},
+    {"id":"ethereum","name":"Ethereum","close":1273.74,"ret1":-0.00640147,"rules":[{"key":"sma","name":"Above 50-day average","in":false,"flipped":false},{"key":"cross","name":"20/50 crossover","in":false,"flipped":false},{"key":"macd","name":"MACD above signal","in":true,"flipped":false}],"model":{"p":0.4386,"in":false}}
   ],
   "portfolio": {
     "invested": false,
     "text": "Bitcoin closed below its 50-day average, so the portfolio is in cash."
   },
-  "changes": ["Paper trade, Solana: bought (MACD above signal)"],
-  "leaderboard": "Paper trading since 18 Nov 2026: best model: 7-day chance above 55% +1.0%, buy and hold −25.1%, top-5 portfolio 0.0% against buy and hold Bitcoin −23.5%.",
+  "changes": [],
+  "leaderboard": "Paper trading since 18 Nov 2026: best model: 7-day chance above 55% +1.0%, buy and hold −25.4%, top-5 portfolio 0.0% against buy and hold Bitcoin −23.4%.",
   "problems": []
 }
